@@ -31,8 +31,9 @@ cp "$ROOT/LICENSE" "$ROOT/THIRD_PARTY_NOTICES.md" "$ROOT/runtime/OFL.txt" "$ROOT
 if [ -f "$(dirname -- "$BC")/SDL-LICENSE.txt" ]; then
     cp "$(dirname -- "$BC")/SDL-LICENSE.txt" "$WORK/licenses/"
 fi
-vita-mksfoex -d ATTRIBUTE2=12 -s TITLE_ID=GFLVN0002 -s APP_VER=01.01 -s STITLE="少女前线故事版" "少女前线故事版" "$WORK/param.sfo"
-vita-pack-vpk -s "$WORK/param.sfo" -b "$WORK/build/gflvn.self" "$OUT/GFLVN0002-01.01-local.vpk" \
+vita-mksfoex -d ATTRIBUTE2=12 -s TITLE_ID=GFLVN0002 -s APP_VER=01.02 -s STITLE="少女前线故事版" "少女前线故事版" "$WORK/param.sfo"
+vita-pack-vpk -s "$WORK/param.sfo" -b "$WORK/build/gflvn.self" "$OUT/GFLVN0002-01.02-local.vpk" \
+    -a "$ROOT/runtime/ui/reader-controls.png=ui/reader-controls.png" \
     -a "$ROOT/runtime/ui/data-pack-required.png=ui/data-pack-required.png" \
     -a "$ROOT/runtime/fonts=fonts" -a "$WORK/sce_sys=sce_sys" -a "$WORK/licenses=licenses"
 cp "$WORK/build/gflvn.self" "$OUT/eboot.bin"

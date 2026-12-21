@@ -38,6 +38,7 @@ vita-pack-vpk -s /build/param.sfo -b /build/gflvn.self /build/gflvn.vpk \
     -a "$PACK/pack_index.json=pack_index.json" \
     -a "$STAGE/fonts=fonts" \
     -a "$STAGE/licenses=licenses" \
+    -a "/src/runtime/ui/reader-controls.png=ui/reader-controls.png" \
     -a "/src/runtime/sce_sys=sce_sys"
 
 python3 -c 'import sys, zipfile; z=zipfile.ZipFile(sys.argv[1]); bad=z.testzip(); assert bad is None, bad' /build/gflvn.vpk

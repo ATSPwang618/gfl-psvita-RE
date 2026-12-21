@@ -14,7 +14,6 @@ import fnmatch
 import importlib.util
 import json
 import sys
-import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
@@ -30,7 +29,7 @@ PROFILES = AVGTXT / "profiles.txt"
 RESDATA = ROOT / "assets/bundles/us_resdata.json"
 BUNDLES = ROOT / "assets/bundles"
 
-# narrator name -> prefab name when they differ (CJK mostly); investigation §7
+# narrator name -> prefab name when they differ (CJK mostly)
 NAME_OVERRIDES = {
     "赫丽安": "NPC-Helian",
     "克鲁格": "NPC-Kyruger",
@@ -123,9 +122,15 @@ def main():
     scenes_dir.mkdir(parents=True, exist_ok=True)
 
     cast, ids = set(), []
+    orig = {}
     for f in files:
         sid = scene_id_for_source(f)
         doc = parse_script(read_script(f), sid)
+        # Keep the first spelling for prefab overrides without reparsing the corpus.
+        for beat in doc["beats"]:
+            for ch in beat["cast"]:
+                if ch["name"]:
+                    orig.setdefault(slug(ch["name"]), ch["name"])
         scene = to_ir(doc, profiles)
         (scenes_dir / f"{sid}.ir.json").write_text(json.dumps(scene, ensure_ascii=False, indent=1))
         (scenes_dir / f"{sid}.beats.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1))
@@ -153,19 +158,12 @@ def main():
     )
 
     print(f"scenes: {len(ids)}")
-    missing = sorted(c for c in cast if c in {slug(g) for g in SPRITE_GAPS})
+    gaps = {slug(g) for g in SPRITE_GAPS}
+    missing = sorted(cast & gaps)
     if missing:
         print(f"no-sprite narrators (text-only): {missing}")
 
-    resolvable = [c for c in cast if c not in {slug(g) for g in SPRITE_GAPS}]
-    # map slugged keys back to original names for override lookup
-    orig = {}
-    for f in files:
-        doc = parse_script(read_script(f), "x")
-        for b in doc["beats"]:
-            for ch in b["cast"]:
-                if ch["name"]:
-                    orig.setdefault(slug(ch["name"]), ch["name"])
+    resolvable = sorted(cast - gaps)
     bundle_map = find_prefab_bundles(orig.values())
     prefab_bundles = sorted(set(bundle_map.values()))
     def want_key(name):

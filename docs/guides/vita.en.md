@@ -4,7 +4,7 @@
 
 ## 1. Installation and data layout
 
-The standalone build uses install ID `GFLVN0002` and version `01.01`. The VPK contains only the runtime, fonts, notices, LiveArea files, and the data-pack notice. After installation, put the four required files from your locally generated pack in the data directory:
+The standalone build uses install ID `GFLVN0002` and version `01.02`. The [01.02 VPK](../../realease/GFLVN0002-01.02-local.vpk) contains the player, built-in settings artwork, fonts, notices, LiveArea files and the data-pack notice, not story data. After installation, put the four required files from your locally generated pack in the data directory:
 
 ```text
 ux0:data/GirlsFrontline/
@@ -22,7 +22,7 @@ ux0:data/GirlsFrontline/
     └── title.ogg     # Loops in the menu; stops on entering a story
 ```
 
-If `GFLVN0002` already uses `GirlsFrontline`, replace the VPK without recopying the pack. If a previous test installation still uses `ux0:data/GFLVN0002/`, back it up and rename the whole directory only if the destination does not exist; keep `progress.json`. If both directories exist, compare backups instead of overwriting either. Do not modify `ux0:app/GFLVN0002/` or the original `GFLVN0001` installation.
+If `GFLVN0002` already uses `GirlsFrontline`, replace the VPK without recopying the pack. If a previous test installation still uses `ux0:data/GFLVN0002/`, back it up and rename the whole directory only if the destination does not exist; keep `progress.json` and `resume.json`. If both directories exist, compare backups instead of overwriting either. Do not modify `ux0:app/GFLVN0002/` or the original `GFLVN0001` installation.
 
 At launch, the runtime checks JSON metadata, pack size, index ranges, and chapter references. Failures show a bilingual notice bundled in the VPK before startup media plays. The check does not read the entire `data.gfpak` and cannot detect all asset corruption.
 
@@ -36,7 +36,7 @@ sh tools/vita/build_sdl_bc.sh research/SDL build/sdl-bc
 sh tools/vita/build_vita_test.sh build/vita-test build/sdl-bc/libSDL2.a
 ```
 
-The SDL source must be `release-2.32.8` at `98d1f3a45aae568ccd6ed5fec179330f47d4d356`. The script exports that exact commit and applies the [BC patch](../../runtime/patches/sdl-2.32.8-vita-bc.patch) in a temporary directory without changing the checkout or system SDK. The output is `build/vita-test/GFLVN0002-01.01-local.vpk`. An optional third argument selects a custom `sce_sys` directory. Only its artwork and template are copied; the script generates `param.sfo`.
+The SDL source must be `release-2.32.8` at `98d1f3a45aae568ccd6ed5fec179330f47d4d356`. The script exports that exact commit and applies the [BC patch](../../runtime/patches/sdl-2.32.8-vita-bc.patch) in a temporary directory without changing the checkout or system SDK. The output is `build/vita-test/GFLVN0002-01.02-local.vpk`. An optional third argument selects a custom `sce_sys` directory. Only its artwork and template are copied; the script generates `param.sfo`.
 
 Desktop builds require development packages for SDL2, SDL2_image, SDL2_mixer, and SDL2_ttf. Desktop can read loose assets or a local pack, but does not use Vita's compressed GXM upload path.
 
@@ -76,7 +76,7 @@ python tools/packaging/prepare_startup.py --video opening.mp4 --splash splash.pn
 
 Copy the four generated files into `startup/` on Vita. GFOP indexes individual 640×360 JPEG frames; the soundtrack is separate. Missing optional files are skipped. Desktop validation does not establish Vita decoding performance or audio/video sync.
 
-DXT conversion is optional and limited to a sample set. Keep the original images and use Pillow with DXT1 / DXT5 DDS writing support:
+DXT conversion is optional. The example below selects assets by ID; see section 7 for frequency-based selection. Keep the original images and use Pillow with DXT1 / DXT5 DDS writing support:
 
 ```sh
 python tools/packaging/vita_bc.py --pack build/chinese/pack --out build/chinese/bc-pack \
@@ -85,7 +85,7 @@ python tools/packaging/vita_bc.py --pack build/chinese/pack --out build/chinese/
 
 BC1 / BC3 blocks use Vita swizzle order and retain logical dimensions. Patched SDL2 uploads them via GXM, with PNG/JPEG fallback when a BC asset is absent or cannot load. For example, 1024×1024 BC1 occupies 512 KiB in texture blocks, versus 4 MiB for RGBA8888. Alignment and padding can make the savings smaller, and BC files may be larger than the original PNGs on disk. See `dxt-audit.json` for the generated results. When switching packs, use all four required files from the same build.
 
-The runtime requests CPU 444, GPU 222, BUS 222, and XBAR 111 MHz once at boot, logging each return code and clock readback to the console. It does not reset clocks during gameplay, menu transitions, or resume, and never edits plugin settings. Follow the [upstream PSVshell instructions](https://github.com/Electry/PSVshell) for installation and controls; an enabled plugin can use a profile for `GFLVN0002`. Only the build and call placement have been verified here. Plugin overrides and suspend/resume need hardware testing.
+The runtime requests CPU 444, GPU 222, BUS 222, and XBAR 111 MHz once at boot, logging each return code and clock readback to the console. It does not reset clocks during gameplay, menu transitions, or resume, and never edits plugin settings. Follow the [upstream PSVshell instructions](https://github.com/Electry/PSVshell) for installation and controls; an enabled plugin can use a profile for `GFLVN0002`. Earlier builds logged clock requests and readbacks on hardware. Verify plugin overrides and suspend/resume on your device.
 
 ## 5. Runtime behavior and troubleshooting
 
@@ -110,7 +110,7 @@ The queue holds at most 128 records, each below 900 console bytes, preserving UT
 
 ### Shared story performance (00.23)
 
-Story entry no longer paginates the entire script. Dialogue is paginated once when its event is reached; the script viewer lays out its own scrollable index once on demand. The typewriter reuses page layout and the last measured reveal width, and skips unchanged frames when the scene is static. Cold packed sound effects are read into memory before decoding (up to 8 MiB of encoded data per read); a separate decoded cache targets 8 MiB / 48 entries and never evicts a playing effect. Active chunks can temporarily exceed those cache targets. Music behavior and scripted effect timing are unchanged.
+Story entry no longer paginates the entire script. Dialogue is paginated once when its event is reached; the script viewer lays out its own scrollable index once on demand. The typewriter reuses page layout and the last measured reveal width, and skips unchanged frames when the scene is static. Cold packed sound effects are read into memory before decoding (up to 8 MiB of encoded data per read); a separate decoded cache targets 8 MiB / 48 entries and never evicts a playing effect. Active chunks can temporarily exceed those cache targets. Scripted waits and transitions can be skipped with Cross or a tap.
 
 Compare `scene-prepare` and `first-story-frame` on the same scene. `story-slow-frame` now splits `stage_ms` and `ui_ms`; `sfx-load` reports cold/cached status (`profile-assets` includes fast cache hits). Report script effects separately from asset stalls.
 
@@ -130,7 +130,9 @@ Both Vita packaging paths set DWORD `ATTRIBUTE2=12` (`0x0C`) to request expanded
 
 ## 7. Upstream integration
 
-The local development build integrates `haskou/gfl-psvita` at `3d41d70` (v0.12.0). Upstream `29f32dc` had already merged RE commit `c82e7ab`. We keep the RE search-free menu, boot clocks, bilingual docs, screenshots and startup backup. LiveArea art is a fallback when `title.jpg` is absent.
+The settings controls and preview illustration ship in the VPK at `app0:/ui/reader-controls.png`. The footer uses the same button glyphs and layout as the main menu. Tap either segmented volume bar to set its level. Existing story packs need no changes.
+
+Build 01.02 integrates `haskou/gfl-psvita` at `3d41d70` (v0.12.0). Upstream `29f32dc` had already merged RE commit `c82e7ab`. We keep the RE search-free menu, boot clocks, bilingual docs, screenshots and startup backup. LiveArea art is a fallback when `title.jpg` is absent.
 
 **Progress and resume.** Older started/read sets are imported from `progress.json`; subsequent saves include favorites and settings. `resume.json` stores one checkpoint. Reaching the first dialogue or choice of another scene replaces it; finishing the checkpointed scene clears it. Music restarts and the backlog starts empty. Font changes reflow the saved position and may repeat a few words. Keep backups of both files before downgrading; older builds omit the new progress fields when saving.
 

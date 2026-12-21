@@ -7,7 +7,6 @@ chapter from a filename.  The latter loses campaign signs and flattens stages.
 
 from __future__ import annotations
 
-import dataclasses
 import importlib.util
 import json
 import re

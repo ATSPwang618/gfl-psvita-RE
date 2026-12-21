@@ -135,5 +135,35 @@ int main() {
         assert(reader.showSettings());
     }
     assert(gflvn::readSave((pref / "progress.json").string()).at("settings") == gflvn::ReaderSettings{}.serialize());
+    // Touch the rendered left/right buttons, level strip and toggles. A gap
+    // between rows or a tap on a label must not adjust a setting.
+    auto tap = [](int x, int y) {
+        SDL_Event e{};
+        e.type = SDL_MOUSEBUTTONDOWN;
+        e.button.button = SDL_BUTTON_LEFT;
+        e.button.x = x;
+        e.button.y = y;
+        assert(SDL_PushEvent(&e) == 1);
+    };
+    {
+        Player reader(root.string());
+        reader.setup();
+        tap(305, 123); tap(535, 173); tap(535, 148); tap(93, 223);
+        tap(416, 273); tap(535, 323); tap(500, 373); tap(500, 423);
+        tap(820, 50); key(SDLK_ESCAPE);
+        assert(reader.showSettings());
+    }
+    const auto touch = gflvn::readSave((pref / "progress.json").string()).at("settings");
+    assert(touch.at("fontSize") == 18 && touch.at("speed") == 2 && touch.at("autoSpeed") == 1);
+    assert(touch.at("music") == 80 && touch.at("effects") == 60);
+    assert(touch.at("contrast") == true && touch.at("reduced") == true);
+    SDL_FlushEvents(SDL_KEYDOWN, SDL_KEYUP);
+    {
+        Player reader(root.string());
+        reader.setup();
+        tap(814, 490); tap(820, 50); key(SDLK_ESCAPE);
+        assert(reader.showSettings());
+    }
+    assert(gflvn::readSave((pref / "progress.json").string()).at("settings") == gflvn::ReaderSettings{}.serialize());
     fs::remove_all(root);
 }

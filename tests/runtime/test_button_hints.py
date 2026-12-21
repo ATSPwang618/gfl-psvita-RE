@@ -41,6 +41,16 @@ def test_skip_hint_only_appears_during_op_frames():
     assert 'HintButton::Circle, tr("Skip",' in startup
 
 
+def test_reader_settings_use_menu_button_art_and_hint_strip():
+    reader = SOURCE.split("bool Player::showSettings()", 1)[1].split("void Player::loadProgress()", 1)[0]
+    strip = SOURCE.split("void Player::drawButtonHints(", 1)[1].split("void Player::drawChoices(", 1)[0]
+    assert "drawButtonIcon(item.button" in strip
+    assert "drawButtonIcon(HintButton::Square" in reader
+    assert "drawButtonIcon(HintButton::Circle" in reader
+    assert reader.count("drawButtonHints(") == 1 and "const auto hint =" not in reader
+    assert 'HintButton::Cross, selected >= 5 ? tr("Toggle",' in reader
+
+
 if __name__ == "__main__":
     from tests.support import run_module_tests
     run_module_tests(globals())

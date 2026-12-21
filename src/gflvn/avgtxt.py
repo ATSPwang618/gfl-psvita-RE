@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """GFL avgtxt story script -> typed beats.
 
-Grammar (docs/investigation.md section 1.2):
+Line grammar:
     <narrators>||<effects>:<content>
 One line = one beat. Unknown tags degrade to `beat["fx"]` entries, never errors.
 

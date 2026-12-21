@@ -534,6 +534,7 @@ private:
     void drawChoices();
     enum class HintButton { Dpad, Cross, Circle, Square, Triangle, Start, Touch };
     struct ButtonHint { HintButton button; const char* label; };
+    void drawButtonIcon(HintButton button, int cx, int cy, SDL_Color ink, const Tex* start = nullptr);
     void drawButtonHints(std::initializer_list<ButtonHint> hints, int x = 22);
     void captureShot();
     void drawSceneLoading();
@@ -1380,6 +1381,60 @@ void Player::drawAll(int sayPage, const json* sayEv) {
     }
 }
 
+void Player::drawButtonIcon(HintButton button, int cx, int cy, SDL_Color ink, const Tex* start) {
+    const int iconW = button == HintButton::Start ? 39 : 18;
+    const int x = cx - iconW / 2;
+    SDL_SetRenderDrawColor(ren, ink.r, ink.g, ink.b, ink.a);
+    const auto outline = [&](std::initializer_list<SDL_Point> offsets) {
+        SDL_Point points[13];
+        int n = 0;
+        for (const auto& p : offsets) points[n++] = {cx + p.x, cy + p.y};
+        SDL_RenderDrawLines(ren, points, n);
+    };
+    const auto ring = [&](int r) {
+        const int k = r / 2;
+        outline({{-k,-r}, {k,-r}, {r,-k}, {r,k}, {k,r}, {-k,r}, {-r,k}, {-r,-k}, {-k,-r}});
+    };
+    switch (button) {
+    case HintButton::Dpad:
+        outline({{-3,-7}, {3,-7}, {3,-3}, {7,-3}, {7,3}, {3,3}, {3,7},
+                 {-3,7}, {-3,3}, {-7,3}, {-7,-3}, {-3,-3}, {-3,-7}});
+        break;
+    case HintButton::Cross:
+        ring(8);
+        outline({{-4,-4}, {4,4}});
+        outline({{4,-4}, {-4,4}});
+        break;
+    case HintButton::Circle:
+        ring(8);
+        ring(4);
+        break;
+    case HintButton::Square:
+        ring(8);
+        outline({{-4,-4}, {4,-4}, {4,4}, {-4,4}, {-4,-4}});
+        break;
+    case HintButton::Triangle:
+        ring(8);
+        outline({{0,-5}, {5,4}, {-5,4}, {0,-5}});
+        break;
+    case HintButton::Start: {
+        const SDL_Rect key{x, cy - 7, iconW, 15};
+        SDL_RenderDrawRect(ren, &key);
+        if (start) {
+            const SDL_Rect label{cx - start->w / 2, cy - start->h / 2, start->w, start->h};
+            SDL_RenderCopy(ren, start->tex, nullptr, &label);
+        }
+        break;
+    }
+    case HintButton::Touch: {
+        const SDL_Rect screen{x + 1, cy - 6, iconW - 2, 13};
+        SDL_RenderDrawRect(ren, &screen);
+        ring(3);
+        break;
+    }
+    }
+}
+
 void Player::drawButtonHints(std::initializer_list<ButtonHint> hints, int x) {
     // Draw only a small foreground strip. No extra render target or image I/O.
     constexpr int height = 22, y = SCREEN_H - height - 2, gap = 12, padding = 8;
@@ -1411,58 +1466,10 @@ void Player::drawButtonHints(std::initializer_list<ButtonHint> hints, int x) {
     SDL_SetRenderDrawColor(ren, 175, 190, 200, 130);
     SDL_RenderDrawRect(ren, &strip);
     x += padding;
-    SDL_SetRenderDrawColor(ren, ink.r, ink.g, ink.b, ink.a);
     for (int i = 0; i < count; ++i) {
         const auto& item = items[i];
         const int cx = x + item.iconW / 2, cy = y + height / 2;
-        const auto outline = [&](std::initializer_list<SDL_Point> offsets) {
-            SDL_Point points[13];
-            int n = 0;
-            for (const auto& p : offsets) points[n++] = {cx + p.x, cy + p.y};
-            SDL_RenderDrawLines(ren, points, n);
-        };
-        const auto ring = [&](int r) {
-            const int k = r / 2;
-            outline({{-k,-r}, {k,-r}, {r,-k}, {r,k}, {k,r}, {-k,r}, {-r,k}, {-r,-k}, {-k,-r}});
-        };
-        switch (item.button) {
-        case HintButton::Dpad:
-            outline({{-3,-7}, {3,-7}, {3,-3}, {7,-3}, {7,3}, {3,3}, {3,7},
-                     {-3,7}, {-3,3}, {-7,3}, {-7,-3}, {-3,-3}, {-3,-7}});
-            break;
-        case HintButton::Cross:
-            ring(8);
-            outline({{-4,-4}, {4,4}});
-            outline({{4,-4}, {-4,4}});
-            break;
-        case HintButton::Circle:
-            ring(8);
-            ring(4);
-            break;
-        case HintButton::Square:
-            ring(8);
-            outline({{-4,-4}, {4,-4}, {4,4}, {-4,4}, {-4,-4}});
-            break;
-        case HintButton::Triangle:
-            ring(8);
-            outline({{0,-5}, {5,4}, {-5,4}, {0,-5}});
-            break;
-        case HintButton::Start: {
-            const SDL_Rect key{x, cy - 7, item.iconW, 15};
-            SDL_RenderDrawRect(ren, &key);
-            if (start) {
-                const SDL_Rect label{cx - start->w / 2, cy - start->h / 2, start->w, start->h};
-                SDL_RenderCopy(ren, start->tex, nullptr, &label);
-            }
-            break;
-        }
-        case HintButton::Touch: {
-            const SDL_Rect screen{x + 1, cy - 6, item.iconW - 2, 13};
-            SDL_RenderDrawRect(ren, &screen);
-            ring(3);
-            break;
-        }
-        }
+        drawButtonIcon(item.button, cx, cy, ink, start);
         const SDL_Rect label{x + item.iconW + 5, cy - item.text.h / 2, item.text.w, item.text.h};
         SDL_RenderCopy(ren, item.text.tex, nullptr, &label);
         x += item.iconW + 5 + item.text.w + gap;
@@ -2015,8 +2022,24 @@ bool Player::showSettings() {
         tr("Auto speed", u8"自动速度"), tr("Music", u8"音乐"), tr("Sound effects", u8"音效"),
         tr("High contrast", u8"高对比度"), tr("Reduce motion", u8"减少动态效果")};
     const char* speeds[] = {tr("Slow", u8"慢"), tr("Normal", u8"标准"), tr("Fast", u8"快"), tr("Instant", u8"即时")};
-    constexpr int rowCount = 7, top = 108, rowH = 48;
-    const SDL_Rect close{757, 44, 150, 42}, reset{55, 462, 190, 44};
+    constexpr int rowCount = 7, top = 100, rowH = 50, rowX = 40, rowW = 528, rowInkH = 46;
+    constexpr int minusX = 285, plusX = 514, arrowW = 44, meterX = 344, meterStep = 9;
+    constexpr SDL_Rect close{720, 26, 200, 48}, reset{708, 468, 212, 46};
+    // One texture per visit. Its lifetime is separate from game artwork and
+    // the story texture budget. All text stays live for localization and sizing.
+#ifdef GFLVN_VITA
+    const char* skinPath = "app0:/ui/reader-controls.png";
+#else
+    const char* skinPath = "runtime/ui/reader-controls.png";
+#endif
+    using Texture = std::unique_ptr<SDL_Texture, decltype(&SDL_DestroyTexture)>;
+    Texture skin(IMG_LoadTexture(ren, skinPath), SDL_DestroyTexture);
+    if (skin) SDL_SetTextureBlendMode(skin.get(), SDL_BLENDMODE_BLEND);
+    else gflvnlog::Line("WARN") << "settings skin unavailable: " << IMG_GetError();
+    auto* heading = (chinese ? cjkFonts : latinFonts).open(28);
+    auto* caption = (chinese ? cjkFonts : latinFonts).open(16);
+    if (!heading) heading = nameFont;
+    if (!caption) caption = uiFont;
     int selected = 0;
     bool done = false, quit = false, dirty = true;
     const auto adjust = [&](int step) {
@@ -2032,10 +2055,26 @@ bool Player::showSettings() {
         applySettings();
         dirty = true;
     };
-    const SDL_Color white{241,243,246,255}, gold{248,195,100,255}, gray{172,185,196,255};
+    constexpr SDL_Color white{239,244,247,255}, gold{255,190,72,255}, gray{175,191,205,255};
+    constexpr SDL_Color ink{21,28,36,255}, mask{255,255,255,255};
     auto fill = [&](SDL_Rect box, SDL_Color color) {
         SDL_SetRenderDrawColor(ren, color.r, color.g, color.b, color.a);
         SDL_RenderFillRect(ren, &box);
+    };
+    auto sprite = [&](SDL_Rect src, SDL_Rect dst, SDL_Color tint) {
+        if (!skin) return;
+        SDL_SetTextureColorMod(skin.get(), tint.r, tint.g, tint.b);
+        SDL_RenderCopy(ren, skin.get(), &src, &dst);
+    };
+    auto glyph = [&](int index, int x, int cy, int size, SDL_Color tint) {
+        sprite({index * 32, 200, 32, 32}, {x, cy - size / 2, size, size}, tint);
+    };
+    auto label = [&](const std::string& text, TTF_Font* face, SDL_Color color, int x, int cy,
+                     bool center = false) {
+        if (const Tex* img = getTextTexture(text, face, color)) {
+            const SDL_Rect dst{x - (center ? img->w / 2 : 0), cy - img->h / 2, img->w, img->h};
+            SDL_RenderCopy(ren, img->tex, nullptr, &dst);
+        }
     };
     auto toggle = [&](bool enabled) { return enabled ? tr("On", u8"开启") : tr("Off", u8"关闭"); };
     while (!done) {
@@ -2043,34 +2082,67 @@ bool Player::showSettings() {
             const std::string values[] = {std::to_string(settings.fontSize) + " px", speeds[settings.speed],
                 std::to_string(settings.autoSpeed) + "x", std::to_string(settings.music) + "%",
                 std::to_string(settings.effects) + "%", toggle(settings.contrast), toggle(settings.reduced)};
-            fill({0,0,SCREEN_W,SCREEN_H}, {15,20,27,255});
-            drawText("GFL  /  STORY ARCHIVE", uiFont, gold, 56, 24);
-            drawText(tr("Reader settings", u8"阅读设置"), nameFont, white, 56, 50);
-            fill(close, {49,58,68,255});
-            drawText(tr("Save & back", u8"保存并返回"), font, white, 774, 50);
+            fill({0,0,SCREEN_W,SCREEN_H}, {16,23,31,255});
+            glyph(7, 40, 50, 32, gold);
+            label(tr("Reader settings", u8"阅读设置"), heading, white, 85, 49);
+            fill({40,84,880,1}, {57,72,86,255});
+            fill({40,83,74,3}, gold);
+            if (skin) sprite({0,144,200,48}, close, mask);
+            else fill(close, gold);
+            drawButtonIcon(HintButton::Circle, close.x + 27, close.y + close.h / 2, ink);
+            label(tr("Save & back", u8"保存并返回"), font, ink, close.x + 126, 49, true);
             for (int i = 0; i < rowCount; ++i) {
-                int y = top + rowH * i;
-                fill({55,y,490,rowH-2}, i == selected ? SDL_Color{62,55,43,255} : SDL_Color{25,33,43,255});
-                if (i == selected) fill({55,y,3,rowH-2}, gold);
-                drawText(labels[i], font, i == selected ? gold : white, 71, y + 9);
-                drawText("<", font, gray, 342, y + 9);
-                drawText(values[i], font, white, 390, y + 9);
-                drawText(">", font, gray, 511, y + 9);
+                const int y = top + rowH * i, cy = y + 23;
+                const bool focus = i == selected;
+                const SDL_Color text = focus ? ink : white;
+                const SDL_Rect row{rowX,y,rowW,rowInkH};
+                if (skin) sprite({0,focus ? 48 : 0,rowW,rowInkH}, row, mask);
+                else fill(row, focus ? gold : SDL_Color{30,41,52,255});
+                glyph(i, rowX + 13, cy, 26, focus ? ink : gray);
+                label(labels[i], font, text, rowX + (skin ? 68 : 16), cy);
+                if (i >= 5) {
+                    const bool on = i == 5 ? settings.contrast : settings.reduced;
+                    label(values[i], font, focus ? ink : on ? gold : gray, 406, cy, true);
+                    sprite({on ? 267 : 195,100,64,36}, {471,y+5,64,36}, mask);
+                    continue;
+                }
+                for (int dir = 0; dir < 2; ++dir) {
+                    const SDL_Rect key{dir ? plusX : minusX, y + 5, arrowW, 36};
+                    if (skin) sprite({(focus ? 96 : 0) + dir * 48,100,arrowW,36}, key, mask);
+                    else label(dir ? ">" : "<", font, text, key.x + 22, cy, true);
+                }
+                if (i == 3 || i == 4) {
+                    const int level = i == 3 ? settings.music : settings.effects;
+                    for (int tick = 0; tick < 10; ++tick) {
+                        const bool on = tick * 10 < level;
+                        fill({meterX + tick * meterStep, cy - 7, 6, 14},
+                             focus ? (on ? ink : SDL_Color{198,141,47,255}) :
+                                     (on ? gold : SDL_Color{67,82,95,255}));
+                    }
+                    label(values[i], font, text, 472, cy, true);
+                } else label(values[i], font, text, 421, cy, true);
             }
-            fill({572,top,335,334}, {27,37,48,255});
-            drawText(tr("DIALOGUE PREVIEW", u8"对话预览"), uiFont, gold, 594, 131);
-            fill({585,170,308,242}, settings.contrast ? SDL_Color{0,0,0,255} : SDL_Color{17,24,32,255});
+            constexpr SDL_Rect preview{588,top,332,346};
+            if (skin) sprite({544,0,332,346}, preview, mask);
+            else fill(preview, {27,37,48,255});
+            if (settings.contrast) fill({589,259,330,170}, {0,0,0,255});
+            label(tr("Dialogue preview", u8"对话预览"), caption, gold, 610, 283);
+            label(std::to_string(settings.fontSize) + " px", caption, gray, 874, 283, true);
             auto* face = markupFont("");
-            int y = 190;
-            for (const auto& line : wrapText(tr("Commander, the next mission starts at dawn.", u8"指挥官，下一次任务将在黎明时开始。"), 276, face)) {
-                drawText(line, face, white, 601, y);
+            int y = 300;
+            for (const auto& line : wrapText(tr("Commander, the next mission starts at dawn.", u8"指挥官，下一次任务将在黎明时开始。"), 290, face)) {
+                drawText(line, face, settings.contrast ? mask : white, 610, y);
                 y += TTF_FontLineSkip(face);
             }
-            fill(reset, {36,46,57,255});
-            drawText(tr("Reset defaults", u8"恢复默认设置"), font, white, 75, 470);
+            fill({40,456,880,1}, {57,72,86,255});
+            if (skin) sprite({208,144,212,46}, reset, mask);
+            else fill(reset, {36,46,57,255});
+            drawButtonIcon(HintButton::Square, reset.x + 26, reset.y + reset.h / 2, white);
+            label(tr("Reset defaults", u8"恢复默认设置"), font, white, reset.x + 131, 490, true);
             drawButtonHints({{HintButton::Dpad, tr("Select / change", u8"选择 / 调整")},
+                             {HintButton::Cross, selected >= 5 ? tr("Toggle", u8"切换") : tr("Increase", u8"增加")},
                              {HintButton::Square, tr("Reset", u8"重置")},
-                             {HintButton::Circle, tr("Save & back", u8"保存并返回")}}, 55);
+                             {HintButton::Circle, tr("Save & back", u8"保存并返回")}}, rowX);
             SDL_RenderPresent(ren);
             if (SDL_getenv("GFLVN_SHOT_SETTINGS")) captureShot();
             dirty = false;
@@ -2093,9 +2165,17 @@ bool Player::showSettings() {
                             e.type == SDL_MOUSEBUTTONDOWN ? e.button.y : int(e.tfinger.y * SCREEN_H)};
             if (SDL_PointInRect(&point, &close)) done = true;
             if (SDL_PointInRect(&point, &reset)) defaults = true;
-            if (point.x >= 55 && point.x < 545 && point.y >= top && point.y < top + rowCount * rowH) {
+            if (point.x >= rowX && point.x < rowX + rowW && point.y >= top &&
+                point.y < top + rowCount * rowH && (point.y - top) % rowH < rowInkH) {
                 selected = (point.y - top) / rowH;
-                if (point.x >= 310 || selected >= 5) adjust(point.x < 400 ? -1 : 1);
+                if (selected >= 5) adjust(1);
+                else if (point.x >= minusX && point.x < minusX + arrowW) adjust(-1);
+                else if (point.x >= plusX && point.x < plusX + arrowW) adjust(1);
+                else if ((selected == 3 || selected == 4) && point.x >= meterX && point.x < meterX + 10 * meterStep) {
+                    int& level = selected == 3 ? settings.music : settings.effects;
+                    level = std::clamp((point.x - meterX + meterStep / 2) / meterStep, 0, 10) * 10;
+                    applySettings();
+                }
             }
         } else if (!defaults && e.type != SDL_RENDER_TARGETS_RESET && e.type != SDL_WINDOWEVENT) continue;
         if (defaults) { settings = {}; applySettings(); }

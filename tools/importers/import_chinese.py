@@ -67,7 +67,6 @@ def main() -> int:
     profiles = load_profiles(profiles_path)
     image_keys = set(manifest["img"])
     audio_keys = set(manifest["aud"])
-    reference_index = index
     shape_mismatches = []
     missing_images: Counter[str] = Counter()
     missing_audio: Counter[str] = Counter()
@@ -85,7 +84,7 @@ def main() -> int:
         warnings.update(document["warnings"])
         total_events.update(event_shape(scene))
         old_key = f"scenes/{scene_id}.ir.json"
-        old = packed_json(package, reference_index, old_key)
+        old = packed_json(package, index, old_key)
         if event_shape(scene) != event_shape(old):
             shape_mismatches.append({"id": scene_id,
                                      "zh": dict(Counter(event_shape(scene))),

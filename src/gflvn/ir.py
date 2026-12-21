@@ -1,10 +1,7 @@
-"""Step 03 IR exporter: typed beats -> flat event-stream scene JSON.
+"""Convert parsed beats to a scene event stream.
 
-Schema follows docs/investigation.md section 4: renderer keeps no GFL knowledge;
-asset refs are opaque keys resolved later; <分支> gating rides along as a `gate`
-field until step 05 flattens it into label/jumpif pairs.
+The runtime compares each optional `gate` with the current choice branch.
 """
-from pathlib import Path
 
 from .assets import resolve_scene
 
@@ -131,7 +128,7 @@ def to_ir(doc: dict, profiles: list[str], language: str = "en-US") -> dict:
                 events.append({"t": "sfx", "id": f"se_{fx[key]}"})
         if fx.get("night") is not None:
             events.append({"t": "night", "on": True})
-        for tag, val in fx.items():
+        for tag in fx:
             if tag in _EFFECT_MAP:
                 # In the original scripts tag order matters.  A transient
                 # black fade followed by a persistent black tag means the new
@@ -171,7 +168,7 @@ def to_ir(doc: dict, profiles: list[str], language: str = "en-US") -> dict:
                 "stage": _stage_snapshot(beat["cast"], remote_chars),
             }
             if fx.get("分支"):
-                say["gate"] = int(fx["分支"])  # step 05 flattens this into jumpif
+                say["gate"] = int(fx["分支"])
             events.append(say)
 
     return {

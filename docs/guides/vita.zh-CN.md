@@ -4,7 +4,7 @@
 
 ## 1. 安装与数据布局
 
-当前独立构建的安装 ID 是 `GFLVN0002`，版本 `01.01`。VPK 只包含运行器、字体、许可、LiveArea 和数据提示图。安装后，把本地生成的四个必需数据文件放进数据目录：
+当前独立构建的安装 ID 是 `GFLVN0002`，版本 `01.02`。[01.02 安装包](../../realease/GFLVN0002-01.02-local.vpk)包含运行器、内置设置贴图、字体、许可、LiveArea 和数据提示图，不含剧情包。安装后，把本地生成的四个必需数据文件放进数据目录：
 
 ```text
 ux0:data/GirlsFrontline/
@@ -22,7 +22,7 @@ ux0:data/GirlsFrontline/
     └── title.ogg     # 菜单循环 BGM；进入剧情时停止
 ```
 
-从已使用 `GirlsFrontline` 路径的 `GFLVN0002` 版本升级，只需覆盖安装 VPK。若旧测试版的数据仍在 `ux0:data/GFLVN0002/`，先备份；仅在目标目录不存在时将旧数据目录整体改名，保留 `progress.json`。如果两边都存在，先比对备份，不要直接覆盖。不要修改 `ux0:app/GFLVN0002/` 或原版 `GFLVN0001` 安装。
+从已使用 `GirlsFrontline` 路径的 `GFLVN0002` 版本升级，只需覆盖安装 VPK。若旧测试版的数据仍在 `ux0:data/GFLVN0002/`，先备份；仅在目标目录不存在时将旧数据目录整体改名，保留 `progress.json` 和 `resume.json`。如果两边都存在，先比对备份，不要直接覆盖。不要修改 `ux0:app/GFLVN0002/` 或原版 `GFLVN0001` 安装。
 
 进入气泡时，运行器先检查 JSON 元数据、包大小、索引范围和章节索引引用。失败会显示 VPK 内置的中英双语提示图，不会播放开场。此检查不读取整个 `data.gfpak`，不能检测所有素材内容损坏。
 
@@ -36,7 +36,7 @@ sh tools/vita/build_sdl_bc.sh research/SDL build/sdl-bc
 sh tools/vita/build_vita_test.sh build/vita-test build/sdl-bc/libSDL2.a
 ```
 
-SDL 源目录必须位于 `release-2.32.8` 的 `98d1f3a45aae568ccd6ed5fec179330f47d4d356`。脚本从该提交导出源码，在临时目录应用 [BC 补丁](../../runtime/patches/sdl-2.32.8-vita-bc.patch)，不会改动 SDL 源检出或系统 SDK。产物为 `build/vita-test/GFLVN0002-01.01-local.vpk`。可将自定义 `sce_sys` 目录作为第三个参数；脚本只复制美术和模板，`param.sfo` 由脚本重新生成。
+SDL 源目录必须位于 `release-2.32.8` 的 `98d1f3a45aae568ccd6ed5fec179330f47d4d356`。脚本从该提交导出源码，在临时目录应用 [BC 补丁](../../runtime/patches/sdl-2.32.8-vita-bc.patch)，不会改动 SDL 源检出或系统 SDK。产物为 `build/vita-test/GFLVN0002-01.02-local.vpk`。可将自定义 `sce_sys` 目录作为第三个参数；脚本只复制美术和模板，`param.sfo` 由脚本重新生成。
 
 桌面需要 SDL2、SDL2_image、SDL2_mixer 和 SDL2_ttf 的开发包。可读松散资源或本地包；桌面不走 Vita 的 GXM 压缩上传路径。
 
@@ -76,7 +76,7 @@ python tools/packaging/prepare_startup.py --video opening.mp4 --splash splash.pn
 
 复制生成的四个文件到 Vita 的 `startup/`。GFOP 是 640×360 JPEG 逐帧索引，OP 音频独立；缺少可选文件时跳过相应环节。桌面验证不能替代 Vita 上的解码速度或音画同步实测。
 
-DXT 是可选的样本转换，不要批量删除原图。使用支持 DXT1 / DXT5 DDS 输出的 Pillow：
+DXT 转换是可选步骤。下方示例按 ID 选择素材，按频率选择见第 7 节；保留原图以便回退。使用支持 DXT1 / DXT5 DDS 输出的 Pillow：
 
 ```sh
 python tools/packaging/vita_bc.py --pack build/chinese/pack --out build/chinese/bc-pack \
@@ -85,7 +85,7 @@ python tools/packaging/vita_bc.py --pack build/chinese/pack --out build/chinese/
 
 BC1 / BC3 纹理按 Vita swizzle 排序，保留逻辑尺寸；带补丁的 SDL2 通过 GXM 上传。未提供或无法加载的 BC 纹理仍走 PNG/JPEG。1024×1024 BC1 的纹理块是 512 KiB，RGBA8888 对应 4 MiB；因为对齐和填充，小素材的收益不一定同样大，BC 文件也可能大于原 PNG。使用 `dxt-audit.json` 查看本次转换；切换包时应同时替换索引和包文件，不混用不同构建的四个必需文件。
 
-启动时只请求一次 CPU 444、GPU 222、BUS 222、XBAR 111 MHz；每个设置调用的返回值和随后读回的频率会输出到控制台。游戏循环、菜单切换及恢复流程都不重设频率，也不修改插件配置。PSVshell 安装与操作以[上游文档](https://github.com/Electry/PSVshell)为准；已安装并启用后，可针对 `GFLVN0002` 使用自己的频率配置。这里只验证了构建和调用位置，插件覆盖及休眠恢复仍需真机测试。
+启动时只请求一次 CPU 444、GPU 222、BUS 222、XBAR 111 MHz；每个设置调用的返回值和随后读回的频率会输出到控制台。游戏循环、菜单切换及恢复流程都不重设频率，也不修改插件配置。PSVshell 安装与操作以[上游文档](https://github.com/Electry/PSVshell)为准；已安装并启用后，可针对 `GFLVN0002` 使用自己的频率配置。此前版本的真机日志已记录请求与读回；插件覆盖及休眠恢复仍需在具体设备上验证。
 
 ## 5. 运行机制与排查
 
@@ -110,7 +110,7 @@ BC1 / BC3 纹理按 Vita swizzle 排序，保留逻辑尺寸；带补丁的 SDL2
 
 ### 剧情共用路径优化（00.23）
 
-进剧情不再提前对整章分页，而是走到对白事件时分页一次；剧本窗口首次打开才生成滚动布局。打字机复用当前页布局和最近一次揭示宽度，静态画面没有新字时不重画。冷音效先整段读取再解码（单次缓冲上限 8 MiB），解码缓存目标为 8 MiB / 48 项，正在播放的音效不被淘汰，因此可能暂时超过缓存目标。背景音乐处理和脚本特效时长不变。
+进剧情不再提前对整章分页，而是走到对白事件时分页一次；剧本窗口首次打开才生成滚动布局。打字机复用当前页布局和最近一次揭示宽度，静态画面没有新字时不重画。冷音效先整段读取再解码（单次缓冲上限 8 MiB），解码缓存目标为 8 MiB / 48 项，正在播放的音效不被淘汰，因此可能暂时超过缓存目标。按 × 或点按可以跳过剧情等待和过渡。
 
 请同场景对比 `scene-prepare` 和 `first-story-frame`。慢帧新增 `stage_ms` / `ui_ms`；`sfx-load` 记录是否命中缓存，开启 `profile-assets` 后也输出快速命中。脚本预定特效应与素材加载卡顿分开判断。
 
@@ -130,7 +130,9 @@ BC1 / BC3 纹理按 Vita swizzle 排序，保留逻辑尺寸；带补丁的 SDL2
 
 ## 7. 上游同步
 
-本地开发版同步至 `haskou/gfl-psvita` 的 `3d41d70`（v0.12.0）。上游 `29f32dc` 已合入 RE 的 `c82e7ab`，因此这里只引入后续功能，保留 RE 的无搜索界面、默认启动频率、双语文档、截图及开场资源备份。未提供 `title.jpg` 时尝试使用 LiveArea 背景。
+阅读设置页的按钮和预览插画随 VPK 安装在 `app0:/ui/reader-controls.png`，不从剧情包读取。底部按键提示沿用主菜单的图标和布局，音量可直接点按分段条。旧数据包无需转换或替换。
+
+01.02 同步至 `haskou/gfl-psvita` 的 `3d41d70`（v0.12.0）。上游 `29f32dc` 已合入 RE 的 `c82e7ab`，因此这里只引入后续功能，保留 RE 的无搜索界面、默认启动频率、双语文档、截图及开场资源备份。未提供 `title.jpg` 时尝试使用 LiveArea 背景。
 
 **进度与续读。** `progress.json` 兼容旧版已读和已开始记录，保存时加入收藏与设置。`resume.json` 是独立的单个续读点：进入另一段剧情的第一条对白或选项后替换，读完对应剧情后清空。音乐从曲首重播，回顾不恢复；改字号后会尽量定位到原文所在页，可能重读少量内容。回退到旧版前请另存两份文件，旧版写回进度时不保留新增字段。
 

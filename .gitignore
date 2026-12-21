@@ -9,7 +9,7 @@ dist/
 .DS_Store
 .pi/
 
-# 476MB+ local clones of data sources (see README)
+# Local data and SDK source checkouts
 research/
 
 # extracted game content + downloaded bundles (game assets are not distributed)
@@ -17,12 +17,18 @@ assets/
 tmp/
 *.vpk
 
+# Only the reviewed standalone runtime and its manifest belong in Git.
+/realease/*
+!/realease/GFLVN0002-01.02-local.vpk
+!/realease/SHA256SUMS.txt
+
 # local-only: research notes + investigation write-up
 docs/investigation.md
 
 # Local Vita reference packages; never commit game data or saves.
 /data/GFLVN0001/
 /reaalease/
+/data/GirlsFrontline/
 
-# User-supplied originals. The documentation uses resized captures instead.
+# Preserve user originals locally; publish only the curated documentation copies.
 /项目截图/

@@ -1,7 +1,7 @@
 # Toolchain for gfl-psvita asset extraction (step 02b).
 # Everything that needs dependencies runs in here; the host stays clean.
 #
-# Build:  docker build -t gflvn-tools docker/
+# Build:  docker build -t gflvn-tools tools/docker/
 # Usage:  docker run --rm -v "$PWD:/work" -w /work gflvn-tools <cmd...>
 FROM debian:trixie-slim AS vgmstream
 RUN apt-get update \

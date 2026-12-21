@@ -1,6 +1,6 @@
 # VitaSDK cross-compile image for gfl-psvita.
 #
-# Build:  docker build -t gflvn-vita -f tools/docker/Dockerfile.vita docker/
+# Build:  docker build -t gflvn-build-vita -f tools/docker/Dockerfile.vita tools/docker/
 # Build vpk (from repo root):
 #         docker run --rm -v "$PWD:/src" gflvn-build-vita /src/tools/vita/build_vita.sh
 FROM vitasdk/vitasdk:latest

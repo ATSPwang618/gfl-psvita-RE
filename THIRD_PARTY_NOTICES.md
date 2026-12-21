@@ -33,6 +33,16 @@ materials are property of their respective rights holders. They are not
 covered by this project's MIT license. This is an unofficial fan project and
 is not affiliated with or endorsed by MICA Team, Sunborn, or Darkwinter.
 
-The extraction pipeline expects users to obtain game data themselves. The
-`assets/` directory and generated VPK files are intentionally excluded from
-version control.
+The extraction pipeline expects users to obtain story data themselves. The
+`assets/` directory and VPKs with bundled story data are excluded from Git.
+The standalone VPK under `realease/` contains the player, fonts, notices,
+LiveArea artwork and UI assets, not the external story pack. The optional
+startup media in `data/startup/` and screenshots remain subject to the
+rights of their respective owners.
+
+## Upstream and SDL
+
+This fork retains the original [haskou/gfl-psvita](https://github.com/haskou/gfl-psvita)
+MIT notice and incorporates upstream v0.12.0. BC-enabled builds use a modified
+SDL 2.32.8 with the [Vita BC patch](runtime/patches/sdl-2.32.8-vita-bc.patch).
+The distributed standalone VPK includes `licenses/SDL-LICENSE.txt`.

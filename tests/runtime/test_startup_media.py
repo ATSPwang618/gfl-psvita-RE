@@ -80,12 +80,25 @@ def test_startup_precedes_title_and_title_music_is_started_in_the_menu():
 
 def test_local_build_version_agrees_across_package_and_logger():
     metadata = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    assert 'version = "1.0.1.dev0"' in metadata.split("[project]", 1)[1].split("[project.urls]", 1)[0]
+    assert 'version = "1.0.2.dev0"' in metadata.split("[project]", 1)[1].split("[project.urls]", 1)[0]
     script = (ROOT / "tools/vita/build_vita_test.sh").read_text(encoding="utf-8")
-    assert "TITLE_ID=GFLVN0002" in script and "APP_VER=01.01" in script
-    assert "GFLVN0002-01.01-local.vpk" in script
+    assert "TITLE_ID=GFLVN0002" in script and "APP_VER=01.02" in script
+    assert "GFLVN0002-01.02-local.vpk" in script
     log = (ROOT / "runtime/runtime_log.cpp").read_text(encoding="utf-8")
-    assert "BOOT GFLVN runtime 01.01" in log
+    assert "BOOT GFLVN runtime 01.02" in log
+
+
+def test_settings_skin_is_bundled_not_loaded_from_game_data():
+    png = (ROOT / "runtime/ui/reader-controls.png").read_bytes()
+    assert png[1:4] == b"PNG" and int.from_bytes(png[16:20], "big") == 1024
+    assert int.from_bytes(png[20:24], "big") <= 512
+    for script in ("build_vita_test.sh", "build_vita.sh"):
+        assert "reader-controls.png=ui/reader-controls.png" in (ROOT / "tools/vita" / script).read_text(encoding="utf-8")
+    source = (ROOT / "runtime/main.cpp").read_text(encoding="utf-8")
+    settings = source.split("bool Player::showSettings()", 1)[1].split("void Player::loadProgress()", 1)[0]
+    assert '"app0:/ui/reader-controls.png"' in settings
+    assert settings.index('IMG_LoadTexture(') < settings.index('while (!done)')
+    assert 'mediaRoot()' not in settings and 'assetPath(' not in settings
 
 
 if __name__ == "__main__":
