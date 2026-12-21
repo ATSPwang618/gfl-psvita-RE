@@ -1,6 +1,6 @@
 # 少女前线故事版 · PS Vita
 
-**简体中文** · [English](README.en.md) · [演示视频](https://www.bilibili.com/video/BV1myyTzhEHh) · [技术手册](docs/guides/vita.zh-CN.md)
+**中文文档** · [English documentation](README.en.md) · [演示视频](https://www.bilibili.com/video/BV1myyTzhEHh) · [技术手册](docs/guides/vita.zh-CN.md)
 
 在 PS Vita 上离线阅读《少女前线》剧情。本项目是 [haskou/gfl-psvita](https://github.com/haskou/gfl-psvita) 的非官方重构版，支持中文数据包、分支选项、自动播放、续读与收藏。**VPK 是播放器，不是原游戏客户端，也不包含剧情数据。**
 
@@ -8,27 +8,44 @@
 
 ## 首次安装
 
-1. 将上面的 `.vpk` 传到 PS Vita，用 **VitaShell** 安装。
-2. 将自己准备的剧情包放到 `ux0:data/GirlsFrontline/`。打开这个目录，应能直接看到以下四个文件：
+1. 用 VitaShell 安装 `GirlsFrontline-v1.02.vpk`。
+2. 已有中文剧情包，直接把下列四个文件放进 `ux0:data/GirlsFrontline/`。只有原版资源时，先按下方的[资源转换](#资源转换)制作中文包。
+3. 从主屏启动「少女前线故事版」。
 
-   ```text
-   ux0:data/GirlsFrontline/
-   ├── manifest.json
-   ├── chapters.json
-   ├── pack_index.json
-   └── data.gfpak
-   ```
-
-3. 回到主屏，启动「少女前线故事版」。
+```text
+ux0:data/GirlsFrontline/
+├── manifest.json
+├── chapters.json
+├── pack_index.json
+└── data.gfpak
+```
 
 ## 旧版本升级
 
-已安装 RE 版 `GFLVN0002`，且数据在 `ux0:data/GirlsFrontline/`？**只需覆盖安装新版 VPK，不用卸载旧版，也不用重传数据包。**
+**直接用 VitaShell 覆盖安装新版 VPK，数据包无需任何改动。**
 
-1. 退出播放器，备份数据目录里的 `progress.json` 和 `resume.json`（如有）。
-2. 用 VitaShell 安装新版 VPK，确认覆盖，再从原气泡启动。
+## 资源转换
 
-使用上游 `GFLVN0001` 或不同数据目录？请先看[迁移说明](docs/guides/vita.zh-CN.md#1-安装与数据布局)。[剧情包制作、可选开场素材与排错](docs/guides/vita.zh-CN.md)
+仅首次使用原版资源时需要。在电脑上准备好 Git、Python 3.10 或更高版本，以及本项目源码。
+
+1. 将自己有权使用的原版 `GFLVN0001` 完整 VPK 作为 ZIP 打开，把根目录中上面列出的四个文件解压到本项目的 `data/GFLVN0001/`。**不要用本页的播放器 VPK 作输入**，它不含剧情资源。
+2. 在项目根目录打开终端，首次准备中文剧情脚本和章节名称对照表：
+
+   ```sh
+   git clone https://github.com/gf-data-tools/gf-data-ch.git research/gf-data-ch
+   git clone https://github.com/gf-data-tools/gf-data-us.git research/gf-data-us
+   ```
+
+3. 依次运行下面两条命令。第一条生成中文剧情和章节目录，成功后再运行第二条，将中文剧情与原包的图片、音频重新打包。
+
+   ```sh
+   python tools/importers/import_chinese.py
+   python tools/packaging/build_chinese_pack.py
+   ```
+
+4. 将 **`build/chinese/pack/` 里的四个文件** 复制到 `ux0:data/GirlsFrontline/`。不要把 `pack` 文件夹再套进去，也不要单独解压 `data.gfpak`。
+
+[转换报错与资源版本说明](docs/guides/vita.zh-CN.md#3-从本地资源生成剧情包)
 
 ## 当前版本与上游
 
@@ -36,9 +53,8 @@
 |---|---|
 | **当前发布 v1.02（01.02）** | 保留中文气泡、无搜索框的列表和外置数据目录。阅读设置使用与主菜单统一的按键图标，增加可点按的音量条、开关和字号预览。 |
 | [上游 v0.12.0](https://github.com/haskou/gfl-psvita/tree/3d41d7027e52a0a63de2ae885bf9ddb2806df415) | 上游已合入早期 RE 的多项改进。本版再同步其续读、收藏、七项阅读设置、可跳过的剧情过渡、背景和立绘预读，以及常用 BC 纹理筛选工具。 |
-| [历史发布 v1.0（01.00）](https://github.com/ATSPwang618/gfl-psvita-RE/releases/tag/v1.0) | 早于此次同步，不含新版续读、收藏和设置页。要使用截图中的功能，请安装页首的 **01.02**。 |
 
-语言由数据包决定。**继续**恢复最近一处未完成的对白页或选项及分支；从章节列表打开则从头播放。进入另一段剧情的首条对白或选项会替换旧续读点，读完对应剧情后清除。调整字号后可能重复少量文字。音乐从曲首重播，回顾不跨次恢复。
+**继续**恢复最近一处未完成的对白页或选项及分支；从章节列表打开则从头播放。进入另一段剧情的首条对白或选项会替换旧续读点，读完对应剧情后清除。调整字号后可能重复少量文字。音乐从曲首重播，回顾不跨次恢复。
 
 ## 项目截图
 

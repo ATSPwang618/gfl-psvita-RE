@@ -1,6 +1,6 @@
 # Builds, data layout, and diagnostics
 
-[简体中文](vita.zh-CN.md) | **English** · [Back to README](../../README.en.md)
+[中文文档](vita.zh-CN.md) | **English documentation** · [Back to README](../../README.en.md)
 
 ## 1. Installation and data layout
 
@@ -22,7 +22,7 @@ ux0:data/GirlsFrontline/
     └── title.ogg     # Loops in the menu; stops on entering a story
 ```
 
-If `GFLVN0002` already uses `GirlsFrontline`, replace the VPK without recopying the pack. If a previous test installation still uses `ux0:data/GFLVN0002/`, back it up and rename the whole directory only if the destination does not exist; keep `progress.json` and `resume.json`. If both directories exist, compare backups instead of overwriting either. Do not modify `ux0:app/GFLVN0002/` or the original `GFLVN0001` installation.
+**Upgrade: Install the new VPK over the existing version with VitaShell. Leave the data pack unchanged.**
 
 At launch, the runtime checks JSON metadata, pack size, index ranges, and chapter references. Failures show a bilingual notice bundled in the VPK before startup media plays. The check does not read the entire `data.gfpak` and cannot detect all asset corruption.
 
@@ -50,20 +50,19 @@ The compatibility workflow in `tools/docker/Dockerfile.vita` and `tools/vita/bui
 
 ## 3. Build a story pack from local assets
 
-The local reference package at `data/GFLVN0001/` comes from the upstream project [haskou/gfl-psvita](https://github.com/haskou/gfl-psvita) and is used only for local builds and data import. It is not uploaded to this repository or bundled in the new VPK.
+**Skip this section if you already have a Chinese pack or are upgrading the VPK.** Follow [Convert the resources](../../README.en.md#convert-the-resources) from the project root. The scripts use these default paths:
 
-Use Python 3.10 or later and run `python -m pip install -e .` first. These commands read an existing local four-file reference pack and write only to `build/`:
+| Path | Purpose |
+|---|---|
+| `data/GFLVN0001/` | Matching `manifest.json`, `chapters.json`, `pack_index.json` and `data.gfpak` extracted from an authorized full upstream package. These files are not distributed here. |
+| `research/gf-data-ch/asset/avgtxt/` | Chinese scripts and `profiles.txt`. Keep the `asset/table/` directory from the same checkout. |
+| `research/gf-data-us/` | Reference data for matching chapter labels by resource key and checking background indices. The output pack is marked `zh-CN`. |
+| `build/chinese/scenes/` and `build/chinese/chapters.json` | Intermediate output of the first command. Do not copy these to the Vita. |
+| `build/chinese/pack/` | Final Chinese pack. Copy only its four files to the Vita. |
 
-```sh
-python tools/importers/import_chinese.py --source research/gf-data-ch --english research/gf-data-us \
-  --package data/GFLVN0001 --out build/chinese
-python tools/packaging/build_chinese_pack.py --reference data/GFLVN0001 \
-  --scenes build/chinese/scenes --out build/chinese/pack
-```
+For `missing Chinese profiles`, check for an extra directory level. For `Chinese corpus is missing ... package scenes`, the Chinese scripts do not cover every scene in the reference pack. Check the input versions before proceeding. `build/chinese/localization-audit.json` lists scene matches, asset references and parser warnings.
 
-The local reference package `data/GFLVN0001/` is ignored by Git. The input paths are configurable. The prior import used `gf-data-tools/gf-data-ch` at `c6c763ca71e6f8450232fbd30e26900c51d2c09b` and `gf-data-tools/gf-data-us` at `301855a36bde4c265f3ede01a9d5fa7dff128354`. See `build/chinese/localization-audit.json` for matching, structural differences, and asset checks. One previous run compiled 3,582 scenes with differences in the event-type sequence of 93 scenes; that does not establish full textual or presentation equivalence.
-
-For English, prepare local copies of `research/gf-data-us` and optionally `research/gfStory-en`. Run `tools/importers/import_chapter.py --all` (it may download referenced bundles), then `tools/importers/extract_assets.py` in the environment from `tools/docker/Dockerfile`, followed by `tools/importers/build_chapter_tree.py`. `tools/importers/import_event_art.py` imports local event logos and posters. See `--help` for each script. A full import can remove obsolete generated scenes; do not store hand-authored data in its output directory.
+Previous local reference revisions were `c6c763ca71e6f8450232fbd30e26900c51d2c09b` for `gf-data-ch` and `301855a36bde4c265f3ede01a9d5fa7dff128354` for `gf-data-us`. They are not guaranteed to match every reference pack.
 
 ## 4. Optional startup media and BC1/BC3
 

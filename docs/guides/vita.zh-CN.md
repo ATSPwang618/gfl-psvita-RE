@@ -1,6 +1,6 @@
 # 构建、数据与诊断
 
-**简体中文** | [English](vita.en.md) · [返回首页](../../README.md)
+**中文文档** | [English documentation](vita.en.md) · [返回首页](../../README.md)
 
 ## 1. 安装与数据布局
 
@@ -22,7 +22,7 @@ ux0:data/GirlsFrontline/
     └── title.ogg     # 菜单循环 BGM；进入剧情时停止
 ```
 
-从已使用 `GirlsFrontline` 路径的 `GFLVN0002` 版本升级，只需覆盖安装 VPK。若旧测试版的数据仍在 `ux0:data/GFLVN0002/`，先备份；仅在目标目录不存在时将旧数据目录整体改名，保留 `progress.json` 和 `resume.json`。如果两边都存在，先比对备份，不要直接覆盖。不要修改 `ux0:app/GFLVN0002/` 或原版 `GFLVN0001` 安装。
+**旧版本升级：直接用 VitaShell 覆盖安装新版 VPK，数据包无需任何改动。**
 
 进入气泡时，运行器先检查 JSON 元数据、包大小、索引范围和章节索引引用。失败会显示 VPK 内置的中英双语提示图，不会播放开场。此检查不读取整个 `data.gfpak`，不能检测所有素材内容损坏。
 
@@ -50,20 +50,19 @@ cmake --build build/desktop --parallel
 
 ## 3. 从本地资源生成剧情包
 
-本地参考包 `data/GFLVN0001/` 来自上游项目 [haskou/gfl-psvita](https://github.com/haskou/gfl-psvita)，仅用于本地构建与数据导入。本仓库不上传或分发该参考包，也不随新版 VPK 打包。
+**已有中文剧情包或只升级 VPK 时，跳过本节。** 首次转换的完整命令见 [README 资源转换](../../README.md#资源转换)。在项目根目录运行脚本，默认路径如下：
 
-Python 需 3.10 或更高版本。先运行 `python -m pip install -e .`。以下以用户已有的四文件参考包为输入，所有输出留在 `build/`：
+| 路径 | 用途 |
+|---|---|
+| `data/GFLVN0001/` | 从有权使用的上游完整包中提取的 `manifest.json`、`chapters.json`、`pack_index.json`、`data.gfpak`。四个文件必须配套，不随本项目分发。 |
+| `research/gf-data-ch/asset/avgtxt/` | 中文剧情脚本和 `profiles.txt`。还需要同一份源码中的 `asset/table/`。 |
+| `research/gf-data-us/` | 仅用于按资源键匹配章节名称和核对背景索引。生成的剧情包标记为 `zh-CN`。 |
+| `build/chinese/scenes/`、`build/chinese/chapters.json` | 第一步生成的中间文件，不传到 Vita。 |
+| `build/chinese/pack/` | 第二步生成的完整中文包。仅复制这里的四个文件到 Vita。 |
 
-```sh
-python tools/importers/import_chinese.py --source research/gf-data-ch --english research/gf-data-us \
-  --package data/GFLVN0001 --out build/chinese
-python tools/packaging/build_chinese_pack.py --reference data/GFLVN0001 \
-  --scenes build/chinese/scenes --out build/chinese/pack
-```
+若提示 `missing Chinese profiles`，检查脚本目录是否多套了一层。若提示 `Chinese corpus is missing ... package scenes`，说明参考包里的部分场景没有对应的中文脚本，请先核对资源版本，不要继续打包。`build/chinese/localization-audit.json` 记录了场景匹配、素材引用和解析警告。
 
-仅本地参考包 `data/GFLVN0001/` 不纳入 Git；可通过参数指定其他路径。此前导入核对过 `gf-data-tools/gf-data-ch` 的 `c6c763ca71e6f8450232fbd30e26900c51d2c09b` 和 `gf-data-tools/gf-data-us` 的 `301855a36bde4c265f3ede01a9d5fa7dff128354`。`build/chinese/localization-audit.json` 记录匹配、结构差异与资源审计。此前一份导入编译了 3,582 场，93 场事件类型序列不同；这不是逐章语言或演出等价的证明。
-
-英文导入是独立流程：准备本地 `research/gf-data-us` 和可选 `research/gfStory-en`，用 `tools/importers/import_chapter.py --all` 生成场景（可能下载引用的 bundle），再用 `tools/docker/Dockerfile` 环境运行 `tools/importers/extract_assets.py`，最后执行 `tools/importers/build_chapter_tree.py`。`tools/importers/import_event_art.py` 可导入本地活动 Logo 与海报。各脚本用 `--help` 查看参数；完整导入可能移除生成目录中的过期场景，不要将手作数据放进该输出目录。
+本地曾使用 `gf-data-ch` 的 `c6c763ca71e6f8450232fbd30e26900c51d2c09b` 和 `gf-data-us` 的 `301855a36bde4c265f3ede01a9d5fa7dff128354`。这两个版本仅供排查差异，不保证适配所有参考包。
 
 ## 4. 可选启动媒体与 BC1/BC3
 
