@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gflvn"
-version = "1.0.0"
+version = "1.0.1.dev0"
 description = "Girls' Frontline story scripts (avgtxt) -> portable VN intermediate representation"
 readme = "README.md"
 license = "MIT"
@@ -12,7 +12,6 @@ license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = []
 classifiers = [
-    "Development Status :: 3 - Alpha",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
 ]

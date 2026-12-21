@@ -4,6 +4,17 @@
 
 This project is a refactored version of [haskou/gfl-psvita](https://github.com/haskou/gfl-psvita), an unofficial story player for Girls’ Frontline. Python tools convert `avgtxt` into portable scene JSON, and a C++ / SDL2 runtime plays it on PS Vita and desktop. The repository does not supply the original game or a story data pack. Use data you have the right to use.
 
+## Development build: upstream v0.12.0 integration
+
+Local build `01.01` incorporates reader features from [haskou/gfl-psvita v0.12.0](https://github.com/haskou/gfl-psvita/tree/3d41d7027e52a0a63de2ae885bf9ddb2806df415). **The published v1.0 download below predates these changes.** The bubble ID, external data path, default clocks and search-free menu are unchanged. Back up `progress.json` and any existing `resume.json` before upgrading.
+
+- **Continue** restores the latest unfinished dialogue page or choice and branch. Opening a scene in the chapter list starts it from the beginning.
+- **Favorites** are toggled with R or the top-right button during playback (B on desktop).
+- **Settings** control dialogue size, text and auto speed, music and SFX volume, high contrast and reduced motion. Use the D-pad to select/adjust, Square to reset and Circle to save and return.
+- **Transitions and prefetch:** Cross or a tap skips story waits and transitions; START returns to the menu. Includes background and fallback sprite prefetch and a scene-frequency BC selection tool. See [integration notes](docs/guides/vita.en.md#7-upstream-integration).
+
+![Reader settings preview in the local development build](docs/screenshots/reader-settings.png)
+
 ## v1.0: What changed from upstream
 
 Baseline: [haskou/gfl-psvita `dadbb04`](https://github.com/haskou/gfl-psvita/tree/dadbb0429b360bde12cbdccef9866524212dae41) · [source diff](https://github.com/ATSPwang618/gfl-psvita-RE/compare/dadbb0429b360bde12cbdccef9866524212dae41...v1.0).

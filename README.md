@@ -6,6 +6,17 @@
 
 **演示视频**：https://www.bilibili.com/video/BV1myyTzhEHh
 
+## 开发版：同步上游 v0.12.0
+
+本地构建 `01.01` 已同步 [haskou/gfl-psvita v0.12.0](https://github.com/haskou/gfl-psvita/tree/3d41d7027e52a0a63de2ae885bf9ddb2806df415) 的阅读功能。**下方已发布的 v1.0 安装包不含这些更新。** 仍使用原气泡、外置数据目录和默认频率，不恢复搜索框。升级前请备份 `progress.json` 和已有的 `resume.json`。
+
+- **继续**：恢复最近一次未完成的对白页或选项和分支；从章节列表打开仍从头播放。
+- **收藏**：在剧情中按 R 或点右上角，主菜单可查看收藏。桌面快捷键为 B。
+- **设置**：调整字号、文字和自动播放速度、音乐和音效音量，支持高对比度与减少动态效果。方向键选择和调整，□ 恢复默认，○ 保存返回。
+- **过渡和预读**：× 或点按可跳过剧情等待和过渡，START 可返回菜单。新增背景与替代立绘预读、按场景使用频率挑选 BC 纹理的工具。详见[同步说明](docs/guides/vita.zh-CN.md#7-上游同步)。
+
+![本地开发版阅读设置与字号预览](docs/screenshots/reader-settings.png)
+
 ## v1.0：相对上游的变化
 
 比较基线：[haskou/gfl-psvita `dadbb04`](https://github.com/haskou/gfl-psvita/tree/dadbb0429b360bde12cbdccef9866524212dae41) · [代码差异](https://github.com/ATSPwang618/gfl-psvita-RE/compare/dadbb0429b360bde12cbdccef9866524212dae41...v1.0)。

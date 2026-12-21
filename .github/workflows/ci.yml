@@ -40,5 +40,5 @@ jobs:
       - name: Build
         run: cmake --build build/desktop --parallel 2
 
-      - name: Test bounded console queue
+      - name: Test runtime controls, audio, fonts and logging
         run: ctest --test-dir build/desktop --output-on-failure

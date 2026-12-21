@@ -27,6 +27,14 @@ def test_header_preserves_logical_dimensions_and_rejects_short_bc_data():
         raise AssertionError("truncated BC3 data accepted")
 
 
+def test_scene_popularity_counts_repeated_art_once():
+    from tools.packaging.popular_bc import scene_art
+    frame = {"t": "say", "stage": [{"char": "a", "expr": 2}, {"char": "b"}]}
+    assert scene_art([frame, frame, {"t": "bg", "id": "bg_7"}]) == {
+        "spr_a_2", "spr_b_0", "bg_7"
+    }
+
+
 if __name__ == "__main__":
     from tests.support import run_module_tests
     run_module_tests(globals())

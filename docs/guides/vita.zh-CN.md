@@ -4,7 +4,7 @@
 
 ## 1. 安装与数据布局
 
-当前独立构建的安装 ID 是 `GFLVN0002`，版本 `01.00`。VPK 只包含运行器、字体、许可、LiveArea 和数据提示图。安装后，把本地生成的四个必需数据文件放进数据目录：
+当前独立构建的安装 ID 是 `GFLVN0002`，版本 `01.01`。VPK 只包含运行器、字体、许可、LiveArea 和数据提示图。安装后，把本地生成的四个必需数据文件放进数据目录：
 
 ```text
 ux0:data/GirlsFrontline/
@@ -12,7 +12,8 @@ ux0:data/GirlsFrontline/
 ├── chapters.json      # 分类、章节、故事、分段
 ├── pack_index.json    # 包内文件偏移和长度
 ├── data.gfpak         # 场景、图片和音频；直接读取，不解包
-├── progress.json     # 自动生成：已读和已开始状态
+├── progress.json     # 已读、已开始、收藏与设置
+├── resume.json       # 最近一处自动续读点
 ├── title.jpg         # 可选：960×544 JPEG
 └── startup/          # 可选
     ├── splash.png    # 960×544 PNG；淡入 3 秒、停留 4 秒、淡出 3 秒
@@ -35,7 +36,7 @@ sh tools/vita/build_sdl_bc.sh research/SDL build/sdl-bc
 sh tools/vita/build_vita_test.sh build/vita-test build/sdl-bc/libSDL2.a
 ```
 
-SDL 源目录必须位于 `release-2.32.8` 的 `98d1f3a45aae568ccd6ed5fec179330f47d4d356`。脚本从该提交导出源码，在临时目录应用 [BC 补丁](../../runtime/patches/sdl-2.32.8-vita-bc.patch)，不会改动 SDL 源检出或系统 SDK。产物为 `build/vita-test/GFLVN0002-v1.0.vpk`。可将自定义 `sce_sys` 目录作为第三个参数；脚本只复制美术和模板，`param.sfo` 由脚本重新生成。
+SDL 源目录必须位于 `release-2.32.8` 的 `98d1f3a45aae568ccd6ed5fec179330f47d4d356`。脚本从该提交导出源码，在临时目录应用 [BC 补丁](../../runtime/patches/sdl-2.32.8-vita-bc.patch)，不会改动 SDL 源检出或系统 SDK。产物为 `build/vita-test/GFLVN0002-01.01-local.vpk`。可将自定义 `sce_sys` 目录作为第三个参数；脚本只复制美术和模板，`param.sfo` 由脚本重新生成。
 
 桌面需要 SDL2、SDL2_image、SDL2_mixer 和 SDL2_ttf 的开发包。可读松散资源或本地包；桌面不走 Vita 的 GXM 压缩上传路径。
 
@@ -126,3 +127,19 @@ BC1 / BC3 纹理按 Vita swizzle 排序，保留逻辑尺寸；带补丁的 SDL2
 两条 Vita 打包流程均写入 DWORD `ATTRIBUTE2=12`（`0x0C`），请求扩展 MAIN 内存。代码同时导出强 C 符号：newlib 堆 320 MiB、Sony libc 堆 4 MiB、主线程栈 2 MiB。它为原生映射、线程和服务保留余量，不是把整个 365 MiB 池预占为堆；CDRAM 与 48 MiB 图片缓存预算保持原样。
 
 日志中的 `newlib_heap_bytes` 是配置值；`free_main_bytes` 是独立空闲块统计，不含已被 newlib 预留的堆空间，不能拿它直接当堆剩余。VPK 参数和 ELF 全局变量可在电脑上验证，但系统实际分配、插件传递和休眠恢复必须真机确认。若系统不能满足大堆分配，可能在进入 main 前失败，应用自身日志无法覆盖这个阶段。
+
+## 7. 上游同步
+
+本地开发版同步至 `haskou/gfl-psvita` 的 `3d41d70`（v0.12.0）。上游 `29f32dc` 已合入 RE 的 `c82e7ab`，因此这里只引入后续功能，保留 RE 的无搜索界面、默认启动频率、双语文档、截图及开场资源备份。未提供 `title.jpg` 时尝试使用 LiveArea 背景。
+
+**进度与续读。** `progress.json` 兼容旧版已读和已开始记录，保存时加入收藏与设置。`resume.json` 是独立的单个续读点：进入另一段剧情的第一条对白或选项后替换，读完对应剧情后清空。音乐从曲首重播，回顾不恢复；改字号后会尽量定位到原文所在页，可能重读少量内容。回退到旧版前请另存两份文件，旧版写回进度时不保留新增字段。
+
+**设置。** 对话字号 16–28 px；文字速度慢、标准、快、即时；自动播放 1–10×；音乐和音效分别为 0–100%。减少动态效果可关闭剧情闪烁、晃动、淡入淡出和部分动态效果；高对比度使用黑底白字。桌面用方向键调整、R 重置、Esc 保存返回。
+
+**常用纹理。** 安装 Pillow 12 或更新版本后，在仓库根目录执行以下命令。只对自己有权使用的匹配数据包执行，输出使用新的独立目录。预算指新增的 BC 纹理块，不是运行时内存。转换不是升级的必要条件。
+
+```sh
+python -m tools.packaging.popular_bc --pack build/chinese/pack --out build/chinese/popular-bc --mib 240
+```
+
+兼容的 `tools/vita/build_vita.sh` 也可接收预制包目录和带补丁的 SDL2 静态库作为参数，输出 `build/release/gflvn.vpk`，仅用于 `GFLVN0001` 本地构建。

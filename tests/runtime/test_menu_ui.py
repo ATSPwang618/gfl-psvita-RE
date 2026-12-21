@@ -35,8 +35,13 @@ def test_touch_uses_visible_row_bounds():
 
 
 def test_title_is_optional_loose_art_not_a_manifest_requirement():
-    assert 'root + "/title.jpg"' in SOURCE
+    assert 'mediaRoot() + "/title.jpg"' in SOURCE
     assert "if (titlePage && !artTexture)" in MENU
+
+
+def test_action_rows_have_no_read_markers_and_respect_reduced_motion():
+    assert 'const bool showMarker = i < (int)descendants.size() && !descendants[i].empty();' in MENU
+    assert 'if (settings.reduced || first != baseFirst) selectionMotion.reset();' in MENU
 
 
 if __name__ == "__main__":

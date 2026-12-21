@@ -50,6 +50,7 @@ def test_vita_clocks_are_requested_once_at_boot_not_during_frames():
         assert call in clocks
     main = SOURCE.split("int main(int argc",1)[1]
     assert main.count("configureVitaClocks();") == 1
+    assert "performance-mode" not in main
     assert main.index("configureVitaClocks();") < main.index("validateDataPack(")
     assert SOURCE.count("configureVitaClocks();") == 1
     assert "scePowerSet" not in SOURCE.split("int Player::run()",1)[1].split("static void showDataPackWarning",1)[0]

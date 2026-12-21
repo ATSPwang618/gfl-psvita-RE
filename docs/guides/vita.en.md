@@ -4,7 +4,7 @@
 
 ## 1. Installation and data layout
 
-The standalone build uses install ID `GFLVN0002` and version `01.00`. The VPK contains only the runtime, fonts, notices, LiveArea files, and the data-pack notice. After installation, put the four required files from your locally generated pack in the data directory:
+The standalone build uses install ID `GFLVN0002` and version `01.01`. The VPK contains only the runtime, fonts, notices, LiveArea files, and the data-pack notice. After installation, put the four required files from your locally generated pack in the data directory:
 
 ```text
 ux0:data/GirlsFrontline/
@@ -12,7 +12,8 @@ ux0:data/GirlsFrontline/
 ├── chapters.json      # Categories, chapters, stories, and parts
 ├── pack_index.json    # Offsets and lengths for entries in the pack
 ├── data.gfpak         # Scenes, images, and audio; read without extraction
-├── progress.json     # Created by the player: read and started states
+├── progress.json     # Read/started state, favorites and settings
+├── resume.json       # One automatic checkpoint
 ├── title.jpg         # Optional 960×544 JPEG
 └── startup/          # Optional
     ├── splash.png    # 960×544 PNG; 3 s fade in, 4 s hold, 3 s fade out
@@ -35,7 +36,7 @@ sh tools/vita/build_sdl_bc.sh research/SDL build/sdl-bc
 sh tools/vita/build_vita_test.sh build/vita-test build/sdl-bc/libSDL2.a
 ```
 
-The SDL source must be `release-2.32.8` at `98d1f3a45aae568ccd6ed5fec179330f47d4d356`. The script exports that exact commit and applies the [BC patch](../../runtime/patches/sdl-2.32.8-vita-bc.patch) in a temporary directory without changing the checkout or system SDK. The output is `build/vita-test/GFLVN0002-v1.0.vpk`. An optional third argument selects a custom `sce_sys` directory. Only its artwork and template are copied; the script generates `param.sfo`.
+The SDL source must be `release-2.32.8` at `98d1f3a45aae568ccd6ed5fec179330f47d4d356`. The script exports that exact commit and applies the [BC patch](../../runtime/patches/sdl-2.32.8-vita-bc.patch) in a temporary directory without changing the checkout or system SDK. The output is `build/vita-test/GFLVN0002-01.01-local.vpk`. An optional third argument selects a custom `sce_sys` directory. Only its artwork and template are copied; the script generates `param.sfo`.
 
 Desktop builds require development packages for SDL2, SDL2_image, SDL2_mixer, and SDL2_ttf. Desktop can read loose assets or a local pack, but does not use Vita's compressed GXM upload path.
 
@@ -126,3 +127,19 @@ Playback looks ahead at most 64 events on the current branch and stops before an
 Both Vita packaging paths set DWORD `ATTRIBUTE2=12` (`0x0C`) to request expanded MAIN memory. Strong C globals configure a 320 MiB newlib heap, 4 MiB Sony libc heap, and 2 MiB main-thread stack. This leaves headroom for native mappings, threads, and services rather than reserving the entire 365 MiB pool as a heap. CDRAM and the 48 MiB image cache budget are unchanged.
 
 `newlib_heap_bytes` is a configured size. `free_main_bytes` describes separately available memory blocks and excludes the heap already reserved by newlib; it is not the remaining malloc budget. SFO and ELF settings can be verified on the host, but actual allocation, plugin delivery, and suspend/resume need hardware testing. If the system cannot allocate the heap, startup can fail before main, outside the app's logging coverage.
+
+## 7. Upstream integration
+
+The local development build integrates `haskou/gfl-psvita` at `3d41d70` (v0.12.0). Upstream `29f32dc` had already merged RE commit `c82e7ab`. We keep the RE search-free menu, boot clocks, bilingual docs, screenshots and startup backup. LiveArea art is a fallback when `title.jpg` is absent.
+
+**Progress and resume.** Older started/read sets are imported from `progress.json`; subsequent saves include favorites and settings. `resume.json` stores one checkpoint. Reaching the first dialogue or choice of another scene replaces it; finishing the checkpointed scene clears it. Music restarts and the backlog starts empty. Font changes reflow the saved position and may repeat a few words. Keep backups of both files before downgrading; older builds omit the new progress fields when saving.
+
+**Settings.** Dialogue size is 16–28 px. Text speeds are slow, normal, fast and instant; auto speed is 1–10×. Music and sound effects each have a 0–100% volume control. Reduced motion suppresses flashes, shakes, fades and certain animations; high contrast uses white on black. Desktop: arrows to adjust, R to reset, Esc to save and return.
+
+**Frequent textures.** With Pillow 12 or newer, run the following from the repository root using a compatible pack you have the right to use. Choose a new, separate output directory. The budget is for additional BC blocks, not runtime memory. Repacking is optional.
+
+```sh
+python -m tools.packaging.popular_bc --pack build/chinese/pack --out build/chinese/popular-bc --mib 240
+```
+
+The compatibility script `tools/vita/build_vita.sh` can also accept a prebuilt pack directory and a patched SDL2 archive, producing `build/release/gflvn.vpk` for the local `GFLVN0001` workflow only.
