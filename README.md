@@ -4,36 +4,37 @@
 
 在 PS Vita 上离线阅读《少女前线》剧情。本项目是 [haskou/gfl-psvita](https://github.com/haskou/gfl-psvita) 的非官方重构版，支持中文数据包、分支选项、自动播放、续读与收藏。**VPK 是播放器，不是原游戏客户端，也不包含剧情数据。**
 
-**[下载 01.02 运行器 VPK](https://raw.githubusercontent.com/ATSPwang618/gfl-psvita-RE/master/realease/GFLVN0002-01.02-local.vpk)** · [SHA-256 校验](realease/SHA256SUMS.txt) · [安装包目录](realease/)
+**[下载 GirlsFrontline-v1.02.vpk](https://github.com/ATSPwang618/gfl-psvita-RE/releases/download/v1.02/GirlsFrontline-v1.02.vpk)** · [更新说明与校验文件](https://github.com/ATSPwang618/gfl-psvita-RE/releases/tag/v1.02)
 
-![主菜单：继续、收藏、设置及剧情分类](docs/screenshots/story-menu.jpg)
+## 首次安装
 
-## 安装与升级
+1. 将上面的 `.vpk` 传到 PS Vita，用 **VitaShell** 安装。
+2. 将自己准备的剧情包放到 `ux0:data/GirlsFrontline/`。打开这个目录，应能直接看到以下四个文件：
 
-**已安装 `GFLVN0002`？** 先备份 `ux0:data/GirlsFrontline/` 下的 `progress.json` 和已有的 `resume.json`，再用 VitaShell 覆盖安装新版 VPK。旧版四文件数据包继续使用，无需重建、重传或解包。阅读设置的图标、按钮和预览插画已内置。
+   ```text
+   ux0:data/GirlsFrontline/
+   ├── manifest.json
+   ├── chapters.json
+   ├── pack_index.json
+   └── data.gfpak
+   ```
 
-首次安装：
+3. 回到主屏，启动「少女前线故事版」。
 
-1. 用 VitaShell 安装 `GFLVN0002-01.02-local.vpk`，气泡名称为「少女前线故事版」。GitHub 源码压缩包不是安装包。
-2. 将同一套、自己有权使用的四个数据文件直接放到下面的目录。不要再套一层文件夹。
+## 旧版本升级
 
-```text
-ux0:data/GirlsFrontline/
-├── manifest.json
-├── chapters.json
-├── pack_index.json
-└── data.gfpak
-```
+已安装 RE 版 `GFLVN0002`，且数据在 `ux0:data/GirlsFrontline/`？**只需覆盖安装新版 VPK，不用卸载旧版，也不用重传数据包。**
 
-3. 可选：同目录添加 960×544 的 `title.jpg`，或将仓库的 [startup](data/startup/) 文件夹复制为 `ux0:data/GirlsFrontline/startup/`，启用开场图、可跳过的 OP 和循环标题音乐。没有 `title.jpg` 时尝试使用 LiveArea 背景。
+1. 退出播放器，备份数据目录里的 `progress.json` 和 `resume.json`（如有）。
+2. 用 VitaShell 安装新版 VPK，确认覆盖，再从原气泡启动。
 
-出现双语数据提示图时，按 ○ 退出并检查路径、文件名及索引与数据包是否匹配。`GFLVN0001` 参考包来自上游，本仓库不分发该包；它的安装和进度目录与本版不同。[本地导入和打包说明](docs/guides/vita.zh-CN.md#3-从本地资源生成剧情包)
+使用上游 `GFLVN0001` 或不同数据目录？请先看[迁移说明](docs/guides/vita.zh-CN.md#1-安装与数据布局)。[剧情包制作、可选开场素材与排错](docs/guides/vita.zh-CN.md)
 
 ## 当前版本与上游
 
 | 版本 | 说明 |
 |---|---|
-| **本仓库 01.02** | 保留中文气泡、无搜索框的列表和外置数据目录。阅读设置使用与主菜单统一的按键图标，增加可点按的音量条、开关和字号预览。 |
+| **当前发布 v1.02（01.02）** | 保留中文气泡、无搜索框的列表和外置数据目录。阅读设置使用与主菜单统一的按键图标，增加可点按的音量条、开关和字号预览。 |
 | [上游 v0.12.0](https://github.com/haskou/gfl-psvita/tree/3d41d7027e52a0a63de2ae885bf9ddb2806df415) | 上游已合入早期 RE 的多项改进。本版再同步其续读、收藏、七项阅读设置、可跳过的剧情过渡、背景和立绘预读，以及常用 BC 纹理筛选工具。 |
 | [历史发布 v1.0（01.00）](https://github.com/ATSPwang618/gfl-psvita-RE/releases/tag/v1.0) | 早于此次同步，不含新版续读、收藏和设置页。要使用截图中的功能，请安装页首的 **01.02**。 |
 
@@ -41,7 +42,7 @@ ux0:data/GirlsFrontline/
 
 ## 项目截图
 
-以下为新版中文界面，主菜单见页首。
+![主菜单：继续、收藏、设置及剧情分类](docs/screenshots/story-menu.jpg)
 
 | Vita 主屏气泡 | LiveArea 启动页 |
 |---|---|

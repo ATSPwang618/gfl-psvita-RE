@@ -4,36 +4,37 @@
 
 Read Girls’ Frontline stories offline on PS Vita. This unofficial refactor of [haskou/gfl-psvita](https://github.com/haskou/gfl-psvita) supports Chinese story packs, choices, autoplay, resume and favorites. **The VPK is a player, not the game client. It does not include story data.**
 
-**[Download the 01.02 runtime VPK](https://raw.githubusercontent.com/ATSPwang618/gfl-psvita-RE/master/realease/GFLVN0002-01.02-local.vpk)** · [SHA-256 checksum](realease/SHA256SUMS.txt) · [Package directory](realease/)
+**[Download GirlsFrontline-v1.02.vpk](https://github.com/ATSPwang618/gfl-psvita-RE/releases/download/v1.02/GirlsFrontline-v1.02.vpk)** · [Release notes and checksum](https://github.com/ATSPwang618/gfl-psvita-RE/releases/tag/v1.02)
 
-![Main menu with Continue, Favorites, Settings and story categories](docs/screenshots/story-menu.jpg)
+## First installation
 
-## Install or upgrade
+1. Transfer the `.vpk` above to your PS Vita and install it with **VitaShell**.
+2. Copy your own story pack to `ux0:data/GirlsFrontline/`. These four files must be directly inside that folder:
 
-**Already using `GFLVN0002`?** Back up `progress.json` and any `resume.json` in `ux0:data/GirlsFrontline/`, then install the VPK over your existing app using VitaShell. Keep the four existing data files. No repacking, copying or extraction is required. The settings icons, controls and preview illustration are built in.
+   ```text
+   ux0:data/GirlsFrontline/
+   ├── manifest.json
+   ├── chapters.json
+   ├── pack_index.json
+   └── data.gfpak
+   ```
 
-For a new installation:
+3. Launch **少女前线故事版** from the home screen.
 
-1. Install `GFLVN0002-01.02-local.vpk` with VitaShell. The bubble is named **少女前线故事版**. The GitHub source archive is not an installable package.
-2. Supply four matching files from a pack you have the right to use. Put them directly in the following directory without an extra subfolder.
+## Upgrade an existing installation
 
-```text
-ux0:data/GirlsFrontline/
-├── manifest.json
-├── chapters.json
-├── pack_index.json
-└── data.gfpak
-```
+Already using the RE player (`GFLVN0002`) with data in `ux0:data/GirlsFrontline/`? **Install the new VPK over the old version. Do not uninstall it or recopy the story pack.**
 
-3. Optionally add a 960×544 `title.jpg` alongside those files. Copy the [startup folder](data/startup/) to `ux0:data/GirlsFrontline/startup/` for the splash, skippable OP and looping title music. Without a title image, the player tries the LiveArea background.
+1. Close the player and back up `progress.json` and `resume.json` if present.
+2. Install the new VPK with VitaShell, confirm the replacement and launch the same bubble.
 
-If the bilingual pack warning appears, press Circle to exit and check the directory, filenames and whether the index matches `data.gfpak`. The upstream `GFLVN0001` reference package is not distributed here and uses different installation and save paths. [Local import and packaging](docs/guides/vita.en.md)
+Using upstream `GFLVN0001` or a different data folder? Read the [migration notes](docs/guides/vita.en.md#1-installation-and-data-layout) first. [Pack creation, optional intro media and troubleshooting](docs/guides/vita.en.md)
 
 ## Versions and upstream
 
 | Version | What it includes |
 |---|---|
-| **01.02 in this repository** | Keeps the search-free lists, Chinese bubble title and external data directory. Reader settings use the same button glyphs as the menu, tappable volume segments, switches and live type preview. |
+| **Current release v1.02 (01.02)** | Keeps the search-free lists, Chinese bubble title and external data directory. Reader settings use the same button glyphs as the menu, tappable volume segments, switches and live type preview. |
 | [Upstream v0.12.0](https://github.com/haskou/gfl-psvita/tree/3d41d7027e52a0a63de2ae885bf9ddb2806df415) | Upstream incorporated earlier RE work. This fork then integrated its resume and favorites support, seven reader settings, skippable transitions, background and sprite prefetch, and frequency-based BC selection tool. |
 | [Historical release v1.0 (01.00)](https://github.com/ATSPwang618/gfl-psvita-RE/releases/tag/v1.0) | Predates the new Continue, Favorites and Settings screens. For the features pictured here, use **01.02** at the top of this page. |
 
@@ -41,7 +42,7 @@ The pack determines the language. **Continue** restores one unfinished dialogue 
 
 ## Screenshots
 
-These captures show the new Chinese interface. The main menu is shown above.
+![Main menu with Continue, Favorites, Settings and story categories](docs/screenshots/story-menu.jpg)
 
 | Vita home bubble | LiveArea |
 |---|---|
