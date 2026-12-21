@@ -4,7 +4,25 @@
 
 Read Girls’ Frontline stories offline on PS Vita. This unofficial refactor of [haskou/gfl-psvita](https://github.com/haskou/gfl-psvita) supports Chinese story packs, choices, autoplay, resume and favorites. **The VPK is a player, not the game client. It does not include story data.**
 
-**[Download GirlsFrontline-v1.02.vpk](https://github.com/ATSPwang618/gfl-psvita-RE/releases/download/v1.02/GirlsFrontline-v1.02.vpk)** · [Release notes and checksum](https://github.com/ATSPwang618/gfl-psvita-RE/releases/tag/v1.02)
+**[Download GirlsFrontline-v1.02.vpk](https://github.com/ATSPwang618/gfl-psvita-RE/releases/download/v1.02/GirlsFrontline-v1.02.vpk)** · [Release notes and checksum](https://github.com/ATSPwang618/gfl-psvita-RE/releases/tag/v1.02) · [First installation](#first-installation) · [Upgrade an existing installation](#upgrade-an-existing-installation)
+
+## Screenshots
+
+| Story playback | Main menu |
+|---|---|
+| ![Dialogue, character art and Favorite control](docs/screenshots/dialogue.jpg) | ![Main menu with Continue, Favorites, Settings and story categories](docs/screenshots/story-menu.jpg) |
+
+| Event selection | Reader settings |
+|---|---|
+| ![Event list and poster](docs/screenshots/event-list.jpg) | ![Reader settings and dialogue preview](docs/screenshots/reader-settings.jpg) |
+
+| Script view | Opening |
+|---|---|
+| ![Scrollable script view for the current scene](docs/screenshots/script.jpg) | ![Opening screen](docs/screenshots/opening.jpg) |
+
+| Vita home bubble | LiveArea |
+|---|---|
+| ![Story player bubble](docs/screenshots/home-bubble.jpg) | ![LiveArea launch screen](docs/screenshots/livearea.jpg) |
 
 ## First installation
 
@@ -55,20 +73,6 @@ Only needed when starting from the original assets. On a computer, prepare Git, 
 | [Upstream v0.12.0](https://github.com/haskou/gfl-psvita/tree/3d41d7027e52a0a63de2ae885bf9ddb2806df415) | Upstream incorporated earlier RE work. This fork then integrated its resume and favorites support, seven reader settings, skippable transitions, background and sprite prefetch, and frequency-based BC selection tool. |
 
 **Continue** restores one unfinished dialogue page or choice and its branch. Opening a story from its chapter starts it from the beginning. The first dialogue or choice in another story replaces the checkpoint. Finishing the bookmarked story clears it. Changing font size can repeat a few words. Music restarts and the backlog starts empty.
-
-## Screenshots
-
-![Main menu with Continue, Favorites, Settings and story categories](docs/screenshots/story-menu.jpg)
-
-| Vita home bubble | LiveArea |
-|---|---|
-| ![Story player bubble](docs/screenshots/home-bubble.jpg) | ![LiveArea launch screen](docs/screenshots/livearea.jpg) |
-| **Opening** | **Event selection** |
-| ![Opening screen](docs/screenshots/opening.jpg) | ![Event list and poster](docs/screenshots/event-list.jpg) |
-| **Reader settings** | **Story playback** |
-| ![Reader settings and dialogue preview](docs/screenshots/reader-settings.jpg) | ![Dialogue, character art and Favorite control](docs/screenshots/dialogue.jpg) |
-
-![Scrollable script view for the current scene](docs/screenshots/script.jpg)
 
 ## Controls
 

@@ -4,7 +4,25 @@
 
 在 PS Vita 上离线阅读《少女前线》剧情。本项目是 [haskou/gfl-psvita](https://github.com/haskou/gfl-psvita) 的非官方重构版，支持中文数据包、分支选项、自动播放、续读与收藏。**VPK 是播放器，不是原游戏客户端，也不包含剧情数据。**
 
-**[下载 GirlsFrontline-v1.02.vpk](https://github.com/ATSPwang618/gfl-psvita-RE/releases/download/v1.02/GirlsFrontline-v1.02.vpk)** · [更新说明与校验文件](https://github.com/ATSPwang618/gfl-psvita-RE/releases/tag/v1.02)
+**[下载 GirlsFrontline-v1.02.vpk](https://github.com/ATSPwang618/gfl-psvita-RE/releases/download/v1.02/GirlsFrontline-v1.02.vpk)** · [更新说明与校验文件](https://github.com/ATSPwang618/gfl-psvita-RE/releases/tag/v1.02) · [首次安装](#首次安装) · [旧版本升级](#旧版本升级)
+
+## 项目截图
+
+| 剧情播放 | 主菜单 |
+|---|---|
+| ![中文对白、立绘和收藏操作](docs/screenshots/dialogue.jpg) | ![主菜单：继续、收藏、设置及剧情分类](docs/screenshots/story-menu.jpg) |
+
+| 小型活动列表 | 阅读设置 |
+|---|---|
+| ![小型活动列表与海报](docs/screenshots/event-list.jpg) | ![设置、高对比度和音量调节](docs/screenshots/reader-settings.jpg) |
+
+| 剧本窗口 | 开场画面 |
+|---|---|
+| ![剧本窗口：滚动查看当前场景的对白](docs/screenshots/script.jpg) | ![开场画面](docs/screenshots/opening.jpg) |
+
+| Vita 主屏气泡 | LiveArea 启动页 |
+|---|---|
+| ![少女前线故事版气泡](docs/screenshots/home-bubble.jpg) | ![LiveArea 开始按钮](docs/screenshots/livearea.jpg) |
 
 ## 首次安装
 
@@ -55,20 +73,6 @@ ux0:data/GirlsFrontline/
 | [上游 v0.12.0](https://github.com/haskou/gfl-psvita/tree/3d41d7027e52a0a63de2ae885bf9ddb2806df415) | 上游已合入早期 RE 的多项改进。本版再同步其续读、收藏、七项阅读设置、可跳过的剧情过渡、背景和立绘预读，以及常用 BC 纹理筛选工具。 |
 
 **继续**恢复最近一处未完成的对白页或选项及分支；从章节列表打开则从头播放。进入另一段剧情的首条对白或选项会替换旧续读点，读完对应剧情后清除。调整字号后可能重复少量文字。音乐从曲首重播，回顾不跨次恢复。
-
-## 项目截图
-
-![主菜单：继续、收藏、设置及剧情分类](docs/screenshots/story-menu.jpg)
-
-| Vita 主屏气泡 | LiveArea 启动页 |
-|---|---|
-| ![少女前线故事版气泡](docs/screenshots/home-bubble.jpg) | ![LiveArea 开始按钮](docs/screenshots/livearea.jpg) |
-| **开场画面** | **小型活动列表** |
-| ![开场画面](docs/screenshots/opening.jpg) | ![小型活动列表与海报](docs/screenshots/event-list.jpg) |
-| **阅读设置** | **剧情播放** |
-| ![设置、高对比度和音量调节](docs/screenshots/reader-settings.jpg) | ![中文对白、立绘和收藏操作](docs/screenshots/dialogue.jpg) |
-
-![剧本窗口：滚动查看当前场景的对白](docs/screenshots/script.jpg)
 
 ## 操作
 
